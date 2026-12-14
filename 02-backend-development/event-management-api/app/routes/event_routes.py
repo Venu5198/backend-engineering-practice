@@ -27,13 +27,13 @@ router = APIRouter(
     response_model=EventResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def create_new_event(event_data: EventCreate):
-    return create_event(event_data.model_dump())
+async def create_new_event(event_data: EventCreate):
+    return await create_event(event_data.model_dump())
 
 
 @router.get("")
-def get_events():
-    events = list_events()
+async def get_events():
+    events = await list_events()
 
     return {
         "total_events": len(events),
@@ -42,8 +42,8 @@ def get_events():
 
 
 @router.get("/{event_id}", response_model=EventResponse)
-def get_event(event_id: str):
-    event = retrieve_event(event_id)
+async def get_event(event_id: str):
+    event = await retrieve_event(event_id)
 
     if event is None:
         raise HTTPException(
@@ -55,8 +55,8 @@ def get_event(event_id: str):
 
 
 @router.put("/{event_id}", response_model=EventResponse)
-def replace_event(event_id: str, event_data: EventCreate):
-    existing_event = retrieve_event(event_id)
+async def replace_event(event_id: str, event_data: EventCreate):
+    existing_event = await retrieve_event(event_id)
 
     if existing_event is None:
         raise HTTPException(
@@ -64,25 +64,28 @@ def replace_event(event_id: str, event_data: EventCreate):
             detail="Event not found",
         )
 
-    return modify_event(event_id, event_data.model_dump())
+    return await modify_event(
+        event_id,
+        event_data.model_dump(),
+    )
 
 
 @router.patch("/{event_id}", response_model=EventResponse)
-def partially_update_event(
+async def partially_update_event(
     event_id: str,
     event_data: EventUpdate,
 ):
     update_data = event_data.model_dump(exclude_unset=True)
 
     if not update_data or any(
-    value is None for value in update_data.values()
+        value is None for value in update_data.values()
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="At least one field must be provided",
         )
 
-    event = modify_event(event_id, update_data)
+    event = await modify_event(event_id, update_data)
 
     if event is None:
         raise HTTPException(
@@ -97,8 +100,8 @@ def partially_update_event(
     "/{event_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-def delete_existing_event(event_id: str):
-    deleted = remove_event(event_id)
+async def delete_existing_event(event_id: str):
+    deleted = await remove_event(event_id)
 
     if not deleted:
         raise HTTPException(

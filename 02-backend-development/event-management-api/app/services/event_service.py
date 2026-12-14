@@ -11,27 +11,27 @@ from app.storage.event_storage import (
 )
 
 
-def create_event(event_data: dict):
+async def create_event(event_data: dict):
     event = {
         "event_id": str(uuid4()),
         **event_data,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    return save_event(event)
+    return await save_event(event)
 
 
-def list_events():
-    return get_all_events()
+async def list_events():
+    return await get_all_events()
 
 
-def retrieve_event(event_id: str):
-    return get_event_by_id(event_id)
+async def retrieve_event(event_id: str):
+    return await get_event_by_id(event_id)
 
 
-def modify_event(event_id: str, update_data: dict):
-    return update_event(event_id, update_data)
+async def modify_event(event_id: str, update_data: dict):
+    return await update_event(event_id, update_data)
 
 
-def remove_event(event_id: str):
-    return delete_event(event_id)
+async def remove_event(event_id: str):
+    return await delete_event(event_id)

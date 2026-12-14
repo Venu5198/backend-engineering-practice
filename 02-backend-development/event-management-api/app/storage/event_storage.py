@@ -1,38 +1,41 @@
 
-events_db = []
+from app.database.mongodb import events_collection
+from pymongo import ReturnDocument
 
 
-def save_event(event: dict):
-    events_db.append(event)
+async def save_event(event: dict):
+    await events_collection.insert_one(event)
     return event
 
 
-def get_all_events():
-    return events_db
+async def get_all_events():
+    cursor = events_collection.find(
+        {},
+        {"_id": 0},
+    )
+
+    return [event async for event in cursor]
 
 
-def get_event_by_id(event_id: str):
-    for event in events_db:
-        if event["event_id"] == event_id:
-            return event
-    return None
+async def get_event_by_id(event_id: str):
+    return await events_collection.find_one(
+        {"event_id": event_id},
+        {"_id": 0},
+    )
 
 
-def update_event(event_id: str, update_data: dict):
-    event = get_event_by_id(event_id)
+async def update_event(event_id: str, update_data: dict):
+    return await events_collection.find_one_and_update(
+        {"event_id": event_id},
+        {"$set": update_data},
+        projection={"_id": 0},
+        return_document=ReturnDocument.AFTER,
+    )
 
-    if event is None:
-        return None
 
-    event.update(update_data)
-    return event
+async def delete_event(event_id: str):
+    result = await events_collection.delete_one(
+        {"event_id": event_id}
+    )
 
-
-def delete_event(event_id: str):
-    event = get_event_by_id(event_id)
-
-    if event is None:
-        return False
-
-    events_db.remove(event)
-    return True
+    return result.deleted_count > 0
