@@ -10,6 +10,7 @@ database = client[MONGODB_DATABASE]
 events_collection = database[MONGODB_COLLECTION]
 users_collection = database["users"]
 refresh_tokens_collection = database["refresh_tokens"]
+registrations_collection = database["registrations"]
 
 
 async def connect_to_mongodb():
@@ -19,6 +20,11 @@ async def connect_to_mongodb():
     print("MongoDB connection successful")
     
     await refresh_tokens_collection.create_index("expires_at",expireAfterSeconds=0)
+
+    await registrations_collection.create_index(
+    [("user_id", 1), ("event_id", 1)],
+    unique=True,
+)
 
 
 async def close_mongodb_connection():

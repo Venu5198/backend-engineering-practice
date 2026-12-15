@@ -26,6 +26,7 @@ class EventResponse(BaseModel):
     location: str
     organizer: str
     total_seats: int
+    registered_count: int = 0
     created_at: str
 
 class UserRegister(BaseModel):

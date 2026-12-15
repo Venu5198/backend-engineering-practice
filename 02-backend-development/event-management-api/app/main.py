@@ -12,6 +12,8 @@ from app.database.mongodb import (
     connect_to_mongodb,
     close_mongodb_connection,
 )
+from app.routes.registration_routes import router as registration_router
+
 
 
 @asynccontextmanager
@@ -34,6 +36,7 @@ app.include_router(event_router)
 app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(admin_router)
+app.include_router(registration_router)
 
 @app.get("/")
 def root():

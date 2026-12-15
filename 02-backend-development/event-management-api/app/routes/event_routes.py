@@ -69,6 +69,14 @@ async def replace_event(event_id: str, event_data: EventCreate):
         event_data.model_dump(),
     )
 
+    try:
+        return await modify_event(
+            event_id,
+            event_data.model_dump(),
+        )
+    except ValueError as error:
+        handle_event_update_error(error)
+
 
 @router.patch("/{event_id}", response_model=EventResponse)
 async def partially_update_event(
@@ -85,7 +93,27 @@ async def partially_update_event(
             detail="At least one field must be provided",
         )
 
-    event = await modify_event(event_id, update_data)
+    try:
+        event = await modify_event(event_id, update_data)
+    except ValueError as error:
+        if str(error) == "capacity_below_registered_count":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Total seats cannot be lower than confirmed registrations",
+            )
+        raise
+
+    if event is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found",
+        )
+
+    return event
+    try:
+        event = await modify_event(event_id, update_data)
+    except ValueError as error:
+        handle_event_update_error(error)
 
     if event is None:
         raise HTTPException(
@@ -110,3 +138,12 @@ async def delete_existing_event(event_id: str):
         )
 
     return None
+
+def handle_event_update_error(error: ValueError):
+    if str(error) == "capacity_below_registered_count":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Total seats cannot be lower than confirmed registrations",
+        )
+    raise error
+    

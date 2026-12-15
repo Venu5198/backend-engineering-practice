@@ -25,8 +25,19 @@ async def get_event_by_id(event_id: str):
 
 
 async def update_event(event_id: str, update_data: dict):
+    query = {"event_id": event_id}
+
+    # Do not allow capacity below confirmed registrations.
+    if "total_seats" in update_data:
+        query["$expr"] = {
+            "$lte": [
+                {"$ifNull": ["$registered_count", 0]},
+                update_data["total_seats"],
+            ]
+        }
+
     return await events_collection.find_one_and_update(
-        {"event_id": event_id},
+        query,
         {"$set": update_data},
         projection={"_id": 0},
         return_document=ReturnDocument.AFTER,

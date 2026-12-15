@@ -8,15 +8,15 @@ from app.database import mongodb
 from app.storage import event_storage
 
 
-def create_test_event(client):
+def create_test_event(client, total_seats=100):
     response = client.post(
         "/api/v1/events",
         json={
             "event_name": "Python Workshop",
             "location": "Hyderabad",
             "organizer": "Tech Community",
-            "total_seats": 100
-        }
+            "total_seats": total_seats,
+        },
     )
     return response
 
@@ -157,3 +157,45 @@ def test_delete_event(client):
 def test_delete_nonexistent_event(client):
     response = client.delete("/api/v1/events/nonexistent-id")
     assert response.status_code == 404
+
+def test_cannot_reduce_capacity_below_registered_count(
+    client,
+    mongo_test_collection,
+):
+    create_response = create_test_event(client, total_seats=5)
+    event_id = create_response.json()["event_id"]
+
+    mongo_test_collection.update_one(
+        {"event_id": event_id},
+        {"$set": {"registered_count": 2}},
+    )
+
+    response = client.patch(
+        f"/api/v1/events/{event_id}",
+        json={"total_seats": 1},
+    )
+
+    assert response.status_code == 409
+    assert "lower than confirmed registrations" in response.json()["detail"]
+
+
+def test_can_increase_capacity_above_registered_count(
+    client,
+    mongo_test_collection,
+):
+    create_response = create_test_event(client, total_seats=5)
+    event_id = create_response.json()["event_id"]
+
+    mongo_test_collection.update_one(
+        {"event_id": event_id},
+        {"$set": {"registered_count": 2}},
+    )
+
+    response = client.patch(
+        f"/api/v1/events/{event_id}",
+        json={"total_seats": 10},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["total_seats"] == 10
+    assert response.json()["registered_count"] == 2
