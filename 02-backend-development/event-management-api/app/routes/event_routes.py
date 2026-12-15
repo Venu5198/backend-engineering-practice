@@ -64,11 +64,6 @@ async def replace_event(event_id: str, event_data: EventCreate):
             detail="Event not found",
         )
 
-    return await modify_event(
-        event_id,
-        event_data.model_dump(),
-    )
-
     try:
         return await modify_event(
             event_id,
