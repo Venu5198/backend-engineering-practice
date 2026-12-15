@@ -24,3 +24,7 @@ MONGODB_TEST_DATABASE = os.getenv(
     "MONGODB_TEST_DATABASE",
     "event_management_test",
 )
+
+REFRESH_TOKEN_EXPIRE_DAYS = int(
+    os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7")
+)

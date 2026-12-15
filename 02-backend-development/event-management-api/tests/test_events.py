@@ -1,6 +1,4 @@
-
 import pytest
-
 from pymongo import MongoClient
 from fastapi.testclient import TestClient
 
@@ -8,42 +6,6 @@ from app.main import app
 from app.config import MONGODB_URI, MONGODB_TEST_DATABASE, MONGODB_COLLECTION
 from app.database import mongodb
 from app.storage import event_storage
-
-
-@pytest.fixture(scope="session")
-def mongo_test_collection():
-    sync_client = MongoClient(
-        MONGODB_URI,
-        serverSelectionTimeoutMS=5000
-    )
-
-    # Application uses AsyncMongoClient.
-    async_database = mongodb.client[MONGODB_TEST_DATABASE]
-    async_collection = async_database[MONGODB_COLLECTION]
-
-    # Tests use synchronous collection for cleanup and assertions.
-    sync_collection = sync_client[MONGODB_TEST_DATABASE][MONGODB_COLLECTION]
-
-    original_collection = event_storage.events_collection
-    event_storage.events_collection = async_collection
-
-    yield sync_collection
-
-    event_storage.events_collection = original_collection
-
-    sync_client.drop_database(MONGODB_TEST_DATABASE)
-    sync_client.close()
-
-
-@pytest.fixture(scope="session")
-def client(mongo_test_collection):
-    with TestClient(app) as test_client:
-        yield test_client
-
-
-@pytest.fixture(autouse=True)
-def clean_test_collection(mongo_test_collection):
-    mongo_test_collection.delete_many({})
 
 
 def create_test_event(client):

@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, ConfigDict, Field
-
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 class EventCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -27,3 +27,16 @@ class EventResponse(BaseModel):
     organizer: str
     total_seats: int
     created_at: str
+
+class UserRegister(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email: EmailStr

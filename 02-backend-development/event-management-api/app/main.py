@@ -2,6 +2,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from app.routes.auth_routes import router as auth_router
+from app.routes.admin_routes import router as admin_router
+from app.routes.user_routes import router as user_router
+
 
 from app.routes.event_routes import router as event_router
 from app.database.mongodb import (
@@ -27,7 +31,9 @@ app = FastAPI(
 )
 
 app.include_router(event_router)
-
+app.include_router(auth_router)
+app.include_router(user_router)
+app.include_router(admin_router)
 
 @app.get("/")
 def root():

@@ -8,11 +8,17 @@ client = AsyncMongoClient(
 
 database = client[MONGODB_DATABASE]
 events_collection = database[MONGODB_COLLECTION]
+users_collection = database["users"]
+refresh_tokens_collection = database["refresh_tokens"]
 
 
 async def connect_to_mongodb():
+    await users_collection.create_index("email", unique=True)
+
     await client.admin.command("ping")
     print("MongoDB connection successful")
+    
+    await refresh_tokens_collection.create_index("expires_at",expireAfterSeconds=0)
 
 
 async def close_mongodb_connection():
