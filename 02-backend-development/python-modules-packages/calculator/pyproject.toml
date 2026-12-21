@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "venu-calculator"
+version = "1.0.0"
+description = "A simple Python calculator package"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["venu_calculator"]
