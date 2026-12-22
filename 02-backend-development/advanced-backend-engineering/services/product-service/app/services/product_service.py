@@ -32,7 +32,8 @@ class ProductService:
         try:
             product = await self._repo.create(data)
         except DuplicateKeyError as exc:
-            raise ConflictError(f"Product with SKU '{data['sku'].upper()}' already exists.") from exc
+            sku_upper = data["sku"].upper()
+            raise ConflictError(f"Product with SKU '{sku_upper}' already exists.") from exc
         return product
 
     async def get_product(self, sku: str) -> tuple[dict[str, Any], str]:
