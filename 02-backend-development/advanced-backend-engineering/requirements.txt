@@ -1,0 +1,30 @@
+# Pinned Python 3.14-compatible dependencies (verified on Python 3.14.7)
+fastapi==0.119.1
+uvicorn==0.34.3
+pydantic==2.13.1
+pydantic-settings==2.15.0
+email-validator==2.3.0
+python-dotenv==1.0.1
+
+# Databases & caching
+pymongo==4.16.0
+SQLAlchemy==2.0.49
+alembic==1.18.4
+asyncpg==0.31.0
+psycopg[binary]==3.3.3
+redis==8.0.1
+
+# HTTP & auth
+httpx==0.28.1
+PyJWT==2.13.0
+pwdlib[argon2]==0.4.2
+argon2-cffi==25.1.0
+
+# Observability
+structlog==26.1.0
+
+# Testing & linting
+pytest==8.4.2
+pytest-asyncio==0.26.0
+ruff==0.16.3
+fakeredis==2.37.1
