@@ -1,0 +1,8 @@
+# Exclude local compiled artifacts, IDE files, and docs from Docker build context.
+*.class
+out/
+bin/
+.vscode/
+.idea/
+README.md
+.git/

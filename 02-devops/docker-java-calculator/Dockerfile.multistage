@@ -1,0 +1,23 @@
+# Stage 1: Builder — uses full JDK to compile Java source into bytecode (.class).
+FROM eclipse-temurin:21-jdk AS builder
+
+WORKDIR /build
+
+COPY src/Calculator.java ./src/Calculator.java
+
+RUN javac -d /build/out /build/src/Calculator.java
+
+
+# Stage 2: Runtime — minimal Alpine JRE image (no javac, no source code, non-root user).
+FROM eclipse-temurin:21-jre-alpine AS runtime
+
+WORKDIR /app
+
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+COPY --from=builder /build/out/Calculator.class ./Calculator.class
+RUN chown -R appuser:appgroup /app
+
+USER appuser
+
+ENTRYPOINT ["java", "Calculator"]
