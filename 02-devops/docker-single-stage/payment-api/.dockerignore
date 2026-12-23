@@ -1,0 +1,5 @@
+# Exclude everything unrelated from the Docker build context first,
+# then re-include only the exact files needed by payment-api.
+*
+!02-backend-development/payment-api/main.py
+!02-devops/docker-single-stage/payment-api/requirements.txt

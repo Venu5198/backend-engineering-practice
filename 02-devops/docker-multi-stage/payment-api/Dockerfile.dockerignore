@@ -1,0 +1,4 @@
+# BuildKit automatically loads <Dockerfile>.dockerignore when building from repo root.
+*
+!02-backend-development/payment-api/main.py
+!02-devops/docker-multi-stage/payment-api/requirements.txt
