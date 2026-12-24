@@ -1,0 +1,16 @@
+.venv*
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.git/
+.env*
+.pytest_cache/
+.ruff_cache/
+Dockerfile*
+.dockerignore
+run_all.py
+test_five_apis.py
+tuple_unpacking.py
+calculator/main.py
+calculator/pyproject.toml
