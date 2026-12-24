@@ -1,0 +1,10 @@
+# Exclude large/unneeded files from Docker build context
+bloat/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git/
+*.md
+Dockerfile*
+.dockerignore

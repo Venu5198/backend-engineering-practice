@@ -1,0 +1,3 @@
+bloat/
+__pycache__/
+*.py[cod]

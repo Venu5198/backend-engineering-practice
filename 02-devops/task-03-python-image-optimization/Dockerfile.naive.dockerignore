@@ -1,0 +1,2 @@
+# Empty override so Dockerfile.naive intentionally sends bloat/big.bin in the build context.
+.git
