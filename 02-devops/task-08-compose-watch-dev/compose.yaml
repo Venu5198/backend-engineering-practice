@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "8088:8000"
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+          ignore:
+            - __pycache__/
+        - action: rebuild
+          path: ./requirements.txt
+        - action: rebuild
+          path: ./requirements-dev.txt
