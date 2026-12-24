@@ -22,3 +22,7 @@ Hands-on DevOps labs built locally on Windows 11 (PowerShell) with Docker Deskto
 - **`.dockerignore` / `Dockerfile.dockerignore`:** Keeps the Docker build context tiny (`5.54 kB` for `payment-api` instead of sending the whole repo + `venv/` + `.git/`).
 - **Non-root containers:** Always create an unprivileged user (`USER appuser`) and grant ownership to writable paths (`/app/logs` for `payment-api`).
 - **Port note:** Host ports `8010` and `8011` were used during testing because `8000–8005` were already held by another local container.
+
+## Unified FastAPI Docker Lab (All 10 Tasks)
+
+- [`fastapi-docker-lab/`](fastapi-docker-lab/README.md) — One shared FastAPI backend (`app/main.py` + Cython-compiled `app/scoring.py`) used across all 10 Docker tasks (NGINX, Dockerfile, BuildKit optimization, compiled multi-stage, user-defined networking, PostgreSQL volumes & backups, full-stack Compose, Compose Watch dev/prod targets, `HEALTHCHECK`, and container hardening).

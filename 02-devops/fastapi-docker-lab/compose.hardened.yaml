@@ -1,0 +1,38 @@
+# Task 10: Container hardening override for production FastAPI API.
+# Usage: docker compose -f compose.hardened.yaml up -d --build
+
+name: fastapi-docker-lab-hardened
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700
+      - /tmp/app-work:rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001,mode=0700
+    environment:
+      APP_ENV: production
+      WORK_DIR: /tmp/app-work
+      HOME: /tmp
+    ports:
+      - "8010:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2).status == 200 else 1)",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
