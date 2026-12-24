@@ -1,0 +1,34 @@
+# Task 8: Fast development workflow using Docker Compose Watch (dev target).
+# Run: docker compose -f compose.dev.yaml up --watch --build
+
+name: fastapi-docker-lab-dev
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      WORK_DIR: /tmp/app-work
+    develop:
+      watch:
+        # Sync Python source changes straight into the container (uvicorn --reload picks them up).
+        - action: sync
+          path: ./app
+          target: /app/app
+          ignore:
+            - __pycache__/
+            - "*.pyc"
+        # Sync test changes without rebuilding.
+        - action: sync
+          path: ./tests
+          target: /app/tests
+        # Rebuild automatically when dependencies change.
+        - action: rebuild
+          path: ./requirements.txt
+        - action: rebuild
+          path: ./requirements-dev.txt
