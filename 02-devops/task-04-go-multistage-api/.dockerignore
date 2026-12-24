@@ -1,0 +1,5 @@
+*.md
+.git/
+Dockerfile*
+.dockerignore
+server
