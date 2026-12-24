@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastAPI Docker Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      max-width: 820px;
+      margin-inline: auto;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
+    p.sub { margin: 0 0 1.5rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+    }
+    button {
+      padding: 0.55rem 0.9rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      margin: 0.75rem 0 0;
+    }
+    ul { list-style: none; padding: 0; margin: 0.75rem 0 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #334155;
+    }
+    .pill.ok { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
+    .pill.bad { background: rgba(239, 68, 68, 0.2); color: var(--bad); }
+  </style>
+</head>
+<body>
+  <h1>FastAPI Docker Lab</h1>
+  <p class="sub">Single frontend served by NGINX — used across Tasks 1, 5, and 7.</p>
+
+  <div class="card">
+    <div class="row">
+      <strong>API Status:</strong>
+      <span id="status-pill" class="pill">not checked</span>
+      <button class="secondary" onclick="checkApi()">Check /api/</button>
+      <button class="secondary" onclick="checkRuntime()">Runtime Info</button>
+    </div>
+    <pre id="api-out">Click "Check /api/" when connected to the FastAPI backend (Tasks 5 &amp; 7).</pre>
+  </div>
+
+  <div class="card">
+    <strong>Items</strong>
+    <div class="row" style="margin-top:0.5rem;">
+      <input id="item-title" placeholder="Add a note item..." />
+      <button onclick="addItem()">Add</button>
+      <button class="secondary" onclick="loadItems()">Refresh</button>
+    </div>
+    <ul id="items-list"></ul>
+  </div>
+
+  <script>
+    const out = document.getElementById('api-out');
+    const pill = document.getElementById('status-pill');
+
+    async function checkApi() {
+      try {
+        const res = await fetch('/api/');
+        const data = await res.json();
+        pill.textContent = res.ok ? `OK (${data.storage_mode})` : `HTTP ${res.status}`;
+        pill.className = 'pill ' + (res.ok ? 'ok' : 'bad');
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        pill.textContent = 'unreachable';
+        pill.className = 'pill bad';
+        out.textContent = String(err);
+      }
+    }
+
+    async function checkRuntime() {
+      try {
+        const res = await fetch('/api/status/runtime');
+        out.textContent = JSON.stringify(await res.json(), null, 2);
+      } catch (err) {
+        out.textContent = String(err);
+      }
+    }
+
+    async function loadItems() {
+      const list = document.getElementById('items-list');
+      try {
+        const res = await fetch('/api/items');
+        const data = await res.json();
+        list.innerHTML = '';
+        for (const item of data.items || []) {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>#${item.id} ${item.title}</span><button class="secondary" onclick="delItem(${item.id})">Delete</button>`;
+          list.appendChild(li);
+        }
+      } catch (err) {
+        list.innerHTML = `<li>Backend unavailable: ${err}</li>`;
+      }
+    }
+
+    async function addItem() {
+      const input = document.getElementById('item-title');
+      if (!input.value.trim()) return;
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: input.value.trim() }),
+      });
+      input.value = '';
+      loadItems();
+    }
+
+    async function delItem(id) {
+      await fetch(`/api/items/${id}`, { method: 'DELETE' });
+      loadItems();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.so
+*.c
+.pytest_cache/
+.venv/
+venv/
+.env
+build/
+*.egg-info/
+backups/*.sql
+!backups/sample_backup.sql
