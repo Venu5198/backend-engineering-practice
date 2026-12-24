@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+# Task 3 optimized: slim base, .dockerignore, optimal layer order, BuildKit pip cache mount.
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Copy only dependency manifest first so code edits never invalidate this layer.
+COPY requirements.txt ./requirements.txt
+
+# BuildKit cache mount reuses downloaded wheels across builds WITHOUT storing them in the image.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+
+# Application code changes most often, so copy it last.
+COPY app/ ./app/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

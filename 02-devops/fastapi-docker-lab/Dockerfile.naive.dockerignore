@@ -1,0 +1,2 @@
+# syntax=docker/dockerfile:1
+# Empty ignore file so Dockerfile.naive sends the full context (Task 3 comparison).
