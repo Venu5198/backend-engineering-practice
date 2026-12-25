@@ -1,0 +1,98 @@
+name: Quality Gates Demo (One by One)
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: "Choose one quality gate to run (or all)"
+        required: true
+        type: choice
+        default: mypy
+        options:
+          - mypy
+          - bandit
+          - pip-audit
+          - pylint
+          - black
+          - pytest
+          - all
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  DEMO_DIR: 02-backend-development/code-quality-lab/pipeline-usecases
+
+jobs:
+  mypy-gate:
+    name: "1. mypy (Static Type Check)"
+    if: ${{ inputs.gate == 'mypy' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir mypy
+      - run: mypy "${{ env.DEMO_DIR }}/case_01_mypy.py"
+
+  bandit-gate:
+    name: "2. Bandit (Security Scan)"
+    if: ${{ inputs.gate == 'bandit' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir bandit
+      - run: bandit -r "${{ env.DEMO_DIR }}/case_02_bandit.py"
+
+  pip-audit-gate:
+    name: "3. pip-audit (Dependency Vulnerabilities)"
+    if: ${{ inputs.gate == 'pip-audit' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir pip-audit
+      - run: pip-audit -r "${{ env.DEMO_DIR }}/case_03_pip_audit/requirements.txt"
+
+  pylint-gate:
+    name: "4. Pylint (Static Code Quality)"
+    if: ${{ inputs.gate == 'pylint' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir pylint
+      - run: pylint --score=y "${{ env.DEMO_DIR }}/case_04_pylint.py"
+
+  black-gate:
+    name: "5. Black (Code Formatting)"
+    if: ${{ inputs.gate == 'black' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir black
+      - run: black --check --diff "${{ env.DEMO_DIR }}/case_05_black.py"
+
+  pytest-gate:
+    name: "6. Pytest (Unit Tests)"
+    if: ${{ inputs.gate == 'pytest' || inputs.gate == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --no-cache-dir pytest
+      - run: pytest -v "${{ env.DEMO_DIR }}/case_06_pytest/test_calculator.py"

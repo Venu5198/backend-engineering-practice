@@ -1,0 +1,3 @@
+# Intentionally vulnerable pinned version for pip-audit demo ONLY.
+# Do NOT install this into your main virtual environment.
+requests==2.19.1
