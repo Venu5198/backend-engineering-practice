@@ -3,4 +3,4 @@ def add(input1: int, input2: int) -> int:
 
 
 print(add(23, 34))
-print(add(45, "India"))  # Intentional mypy error: str passed where int is expected
+print(add(45, 67))
