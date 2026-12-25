@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  TARGETS: >-
+    02-backend-development/python-modules-packages/calculator/venu_calculator
+    02-backend-development/python-modules-packages/instances
+    02-backend-development/payment-api/main.py
+  LOCKFILE: 02-backend-development/python-modules-packages/requirements.lock
+
+jobs:
+  code-quality-and-security:
+    name: Code Quality & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ env.LOCKFILE }}
+
+      - name: Install quality and security tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir mypy bandit pip-audit pylint black pytest
+
+      - name: Static type check (mypy)
+        run: mypy --ignore-missing-imports ${{ env.TARGETS }}
+
+      - name: Security scan (Bandit)
+        run: bandit -r ${{ env.TARGETS }} -q
+
+      - name: Dependency vulnerability audit (pip-audit)
+        run: pip-audit -r "${{ env.LOCKFILE }}" --require-hashes --disable-pip
+
+      - name: Formatting check (Black — advisory until existing files are formatted)
+        continue-on-error: true
+        run: black --check --diff ${{ env.TARGETS }}
+
+      - name: Lint score (Pylint — advisory until Stage 5 cleanup)
+        continue-on-error: true
+        run: pylint --score=y ${{ env.TARGETS }}
+
+      # Unit tests (pytest) will be enabled as a strict gate once
+      # 02-backend-development/payment-api/tests/ is added.
+
+  docker-build-and-verify:
+    name: Build & Verify Bytecode Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build calculator-api:bytecode
+        run: |
+          docker build -t calculator-api:bytecode \
+            02-backend-development/python-modules-packages
+
+      - name: Verify read-only non-root bytecode container
+        run: |
+          docker run -d --name calc-api-ci \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid \
+            -p 127.0.0.1:8000:8000 \
+            calculator-api:bytecode
+
+          # Wait for Uvicorn to serve /health
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8000/health | grep -q '"healthy"'; then
+              break
+            fi
+            sleep 1
+          done
+
+          # 1. Confirm non-root UID/GID 10001
+          test "$(docker exec calc-api-ci id -u)" = "10001"
+          test "$(docker exec calc-api-ci id -g)" = "10001"
+
+          # 2. Confirm zero Python source files remain in /app
+          test "$(docker exec calc-api-ci find /app -name '*.py' | wc -l)" = "0"
+
+          # 3. Confirm pip is removed from venv and base Python
+          ! docker exec calc-api-ci python -m pip --version >/dev/null 2>&1
+          ! docker exec calc-api-ci /usr/local/bin/python -m pip --version >/dev/null 2>&1
+
+          # 4. Verify live endpoints
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"healthy"'
+          curl -fsS -X POST http://127.0.0.1:8000/calculate \
+            -H 'Content-Type: application/json' \
+            -d '{"a": 100, "b": 50, "operation": "add"}' | grep -q '150'
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f calc-api-ci || true
